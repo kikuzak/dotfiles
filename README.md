@@ -102,10 +102,20 @@ bash scripts/bootstrap.sh --apply
 
 ### 6. 次回からUbuntuのZshで開くようにする
 
-Windows Terminalの「設定」を開き、次を設定します。
+**実行する場所：Ubuntuのタブ。**
+
+Ubuntuの既定シェルをZshに変更します。Windows TerminalでUbuntuを既定に選ぶだけでは、この変更は行われません。
+
+```bash
+chsh -s /usr/bin/zsh
+```
+
+Ubuntuのパスワードを求められたら入力してください。これで次回Ubuntuを開いたときから、`z`や`lg`を使うための設定が読み込まれます。
+
+続いてWindows Terminalの「設定」を開き、次を設定します。
 
 1. 左側の「Ubuntu」を選びます。
-2. 「コマンドライン」を`wsl.exe -d Ubuntu --exec zsh -l`に変更します。
+2. 「コマンドライン」を`wsl.exe -d Ubuntu`にします。既に`wsl.exe -d Ubuntu --exec zsh -l`を設定済みなら、そのままでも使えます。
 3. 「スタートアップ」で「既定のプロファイル」を「Ubuntu」にします。
 4. 保存します。
 
@@ -339,6 +349,24 @@ exec zsh -l
 ```
 
 今度は`lazygit: command not found`と表示されたら、ツールのインストールが必要です。
+
+```bash
+cd ~/dotfiles
+bash scripts/bootstrap.sh --packages
+```
+
+### Ubuntuを開いても`z: command not found`と表示される
+
+Ubuntuの既定シェルがBashのままの可能性があります。Ubuntuのタブで次を実行してください。
+
+```bash
+chsh -s /usr/bin/zsh
+exec zsh -l
+```
+
+最初のコマンドで、次回以降に起動するシェルを変更します。2つ目で、今のタブもZshに切り替えます。
+
+`command -v zoxide`でも見つからない場合は、ツールのインストールが必要です。
 
 ```bash
 cd ~/dotfiles
