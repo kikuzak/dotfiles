@@ -65,6 +65,9 @@ function y() {
   rm -f -- "$tmp"
 }
 
+# Custom terminal shortcuts are registered after fzf's default bindings.
+[[ -r "$XDG_CONFIG_HOME/zsh/shortcuts.zsh" ]] && source "$XDG_CONFIG_HOME/zsh/shortcuts.zsh"
+
 # Machine-specific paths, identity and overrides stay out of this repo.
 [[ -r "$HOME/.zshrc.local" ]] && source "$HOME/.zshrc.local"
 if (( $+commands[starship] )); then
