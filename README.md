@@ -1,44 +1,73 @@
-# macOS / Windows WSL2 dotfiles
+# macOS・Windowsで同じターミナル環境を使う
 
-ChatGPTの「ターミナル環境のおすすめ」で話した構成を、chezmoiで共有するリポジトリです。
+Zsh、Herdr、Lazygit、Yazi、Codex CLI、Claude Codeなどを、両方のPCで同じ設定にするためのファイルです。
 
-| 役割 | macOS | Windows |
-|---|---|---|
-| ターミナル | 標準のTerminal.app | Windows Terminal → WSL2 Ubuntu |
-| 画面分割・ワークスペース | Herdr TUI | Herdr TUI（WSL内） |
-| シェル・プロンプト | Zsh + Starship | Zsh + Starship（WSL内） |
-| パッケージ・設定管理 | Homebrew + chezmoi | Homebrew + chezmoi（WSL内） |
-| 共通ツール | Lazygit / delta / Yazi / fzf / zoxide / mise / rg / fd / bat / just / Neovim | 同左 |
-| AI CLI | Codex CLI / Claude Code | Codex CLI / Claude Code（WSL内） |
+自分のOSの手順を、上から順に進めてください。コマンド欄は中身をコピーして実行できます。
 
-設定ファイルを用意した段階です。このリポジトリを作成するだけでは、現在のホームディレクトリやWindowsの設定は変わりません。
+- **Windowsに初めて入れる** → [Windowsの導入手順](#windowsの導入手順)
+- **Macに初めて入れる** → [macOSの導入手順](#macosの導入手順)
+- **すでに一度入れてある** → [設定を更新する](#設定を更新する)
+- **途中で止まった** → [困ったとき](#困ったとき)
 
-## 1. 前提を用意する
+作業するプロジェクトの置き場所は自由です。`C:\projects`などの専用フォルダを作る必要はありません。以下の`~/dotfiles`は、設定ファイルを保存する場所です。
 
-### Windows
+## Windowsの導入手順
 
-未導入なら管理者PowerShellで実行し、案内に従って再起動・Ubuntuのユーザー作成を済ませます。
+Windowsでは「Windows Terminal」というアプリを開き、その中の「Ubuntu」で普段の作業をします。UbuntuはWSLという仕組みで動きます。
+
+### 1. Windows側のアプリを用意する
+
+**実行する場所：WindowsのPowerShell。Ubuntuではありません。**
+
+スタートメニューで「PowerShell」を検索し、「管理者として実行」を選びます。次を1行ずつ実行してください。
 
 ```powershell
+winget install --id Microsoft.WindowsTerminal --exact --source winget
+winget install --id Microsoft.PowerShell --exact --source winget
 wsl --install -d Ubuntu
 ```
 
-以降のシェル操作は**Ubuntu内**で行います。
+既にインストールされていると表示されたものは、そのまま次へ進んで構いません。再起動を求められたらWindowsを再起動します。
+
+PowerShell 7は、あとでWindows Terminalにショートカットを登録するときに使います。普段の作業はUbuntuで行います。
+
+### 2. Ubuntuを開く
+
+Windows Terminalを開き、タブの右にある「∨」から「Ubuntu」を選びます。初回はUbuntu用のユーザー名とパスワードを作成してください。
+
+以降は、特に「Windows側」と書いてある箇所以外、**Ubuntuのタブで実行**します。
+
+次を実行して、インストールに必要なものを用意します。
 
 ```bash
 sudo apt update
 sudo apt install -y build-essential procps curl file git zsh
 ```
 
-### macOS / WSL共通
+`sudo`で求められるのはUbuntuのパスワードです。入力中に文字が表示されなくても、そのまま入力してEnterを押してください。
 
-[Homebrew公式](https://brew.sh/)の手順でHomebrewを導入します。macOSで要求された場合はCommand Line Toolsも導入し、インストーラー末尾の`brew shellenv`の案内を実行してください。
+### 3. Homebrewを入れる
 
-WindowsではWindows側に「JetBrainsMono Nerd Font」をインストールしてください。WSL内へのフォント配置だけではWindows Terminalで選択できません。macOS側はBrewfileに含めています。
+Homebrewは、この設定で使うツールをまとめてインストールするためのアプリです。
 
-## 2. ツールをインストールする
+**実行する場所：Ubuntuのタブ。**
 
-macOSとWSLのそれぞれでリポジトリをcloneします。WSLではLinux側にcloneしてください。
+```bash
+/bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
+```
+
+画面の案内に従って進めます。完了したら、同じタブで次を実行してください。
+
+```bash
+eval "$(/home/linuxbrew/.linuxbrew/bin/brew shellenv)"
+brew --version
+```
+
+Homebrewのバージョンが表示されれば次へ進めます。既に`brew --version`が使える場合は、この手順を飛ばせます。
+
+### 4. 設定ファイルとツールを入れる
+
+**実行する場所：Ubuntuのタブ。**
 
 ```bash
 git clone https://github.com/kikuzak/dotfiles.git ~/dotfiles
@@ -46,145 +75,367 @@ cd ~/dotfiles
 bash scripts/bootstrap.sh --packages
 ```
 
-このWindowsフォルダに作成した内容を、cloneせずにWSLから試す場合は、先にWSLのホームへコピーします（`kazuk`はWindowsのユーザー名）。
+Zsh、Herdr、Lazygit、Yazi、検索ツール、Codex CLI、Claude Codeなどがインストールされます。完了して入力待ちに戻るまで待ってください。
 
-```bash
-cp -R /mnt/c/Users/kazuk/dotfiles ~/dotfiles
-cd ~/dotfiles
-bash scripts/bootstrap.sh --packages
-```
-
-既に`~/dotfiles`がある場合はコピーせず、必要な変更を取り込んでください。`--packages`はBrewfileのツールをインストールします。設定の適用は別操作です。
-
-## 3. 差分を確認して適用する
-
-```bash
-cd ~/dotfiles
-bash scripts/bootstrap.sh --preview
-bash scripts/bootstrap.sh --apply
-zsh -l
-```
-
-既存の`.zshrc`などがあれば適用前にバックアップしてください。`diff`で表示された対象ファイルは適用時に置き換わります。管理対象外の設定ファイルを削除する設定はありません。
-
-スクリプトは常にこのcheckoutを`--source`で指定します。chezmoiの標準sourceディレクトリは変更しません。この方式では今後もリポジトリ内から上記スクリプトを実行してください。
-
-macOSでログインシェルを変更する場合は、`command -v zsh`のパスが`/etc/shells`に登録されていることを確認してから`chsh -s <そのパス>`を実行します。OS標準の`/bin/zsh`でも使えます。Windows Terminal側は次のプロファイルがZshを直接起動するため、`chsh`は不要です。
-
-### Windows Terminal
-
-`windows/terminal-profile.example.json`は**単体のプロファイル例**です。Windows Terminalの「設定 → JSONファイルを開く」で、既存の`profiles.list`配列にオブジェクトとして追加するか、既存Ubuntuプロファイルに項目を取り込んでください。`settings.json`全体を置き換えるファイルではありません。
-
-`wsl -l -q`でディストリビューション名を確認し、`Ubuntu`と異なる場合は`commandline`を修正します。そのプロファイルを既定に設定すると、以後はWSLのZshで開きます。
-
-ショートカットは、設定適用後にWSLの`~/dotfiles`から次を実行して追加します（Windows側のPowerShell 7を使用）。既存設定のバックアップを作り、検索用の2つの割り当てを追加します。JSON内のコメントは保存時に除去されます。
-
-```bash
-pwsh.exe -NoProfile -File "$(wslpath -w "$PWD/windows/install-shortcuts.ps1")"
-```
-
-PowerShellからなら`./windows/install-shortcuts.ps1`で実行できます。Windows Terminal Previewや独自配置では`-SettingsPath`で設定ファイルを指定してください。手動で追加する場合は、`windows/terminal-actions.example.json`の`actions`と`keybindings`を、既存の同名配列にそれぞれ追加します。
-
-### macOS Terminal.app
-
-標準の「ターミナル」を使用します。「設定 → プロファイル」で使用するプロファイルを選び、フォントを「JetBrainsMono Nerd Font」に設定してください。「キーボード」で「Optionキーをメタキーとして使用」を有効にすると、HerdrのAltショートカットをOptionキーで操作できます。Terminal.appの設定は手動で行います。
-
-CmdキーのショートカットはHammerspoon経由で送信します。`--packages`でインストール後、Hammerspoonを起動し、案内に従って「システム設定 → プライバシーとセキュリティ → アクセシビリティ」で許可します。設定適用後にメニューバーのHammerspoonから「Reload Config」を選んでください。継続利用する場合はHammerspoonの「Launch Hammerspoon at login」も有効にします。
-
-管理対象の`~/.hammerspoon/init.lua`が、Terminal.appを操作中だけCmd+Shift+/とCmd+Shift+Bを有効にします。既にHammerspoon設定がある場合は、適用前に差分を確認して既存設定と統合してください。
-
-## 4. 操作
-
-Zshで`h`（または`herdr`）を実行します。Herdrは自動起動しないので、通常のシェルもそのまま使えます。
-
-| キー | Herdr内の操作 |
-|---|---|
-| Alt+V / Alt+S | 左右分割 / 上下分割 |
-| Alt+X / Alt+Z | ペインを閉じる / 最大化切替 |
-| Alt+B | サイドバー切替 |
-| Alt+1〜9 | タブ切替 |
-| Alt+Shift+1〜9 | ワークスペース切替 |
-| Alt+G / Alt+Y | Lazygit / Yaziのポップアップ |
-| Alt+C / Alt+A | Claude Code / Codexの一時ペイン |
-| Ctrl+B → ? | 有効なキー一覧 |
-| Ctrl+B → Shift+R | 設定再読込 |
-
-macOSでは上記のメタキー設定後、OptionをAltとして使います。Altのショートカットが反応しない場合は、ターミナル・OS側の割り当てやキーボード配列を確認してください。特に数字＋Shiftは配列による違いがあります。Herdrの`[keys]`で`prefix+v`のように変更すれば、Ctrl+B → Vという操作にもできます。Herdr内ではAlt+CをHerdrが受け取るため、fzfのディレクトリ検索は通常シェルで使ってください。
-
-| コマンド・キー | Zshでの操作 |
-|---|---|
-| `lg` | Lazygit |
-| `y` | Yaziを閉じた先のディレクトリへ移動 |
-| `z <名前>` / `zi` | zoxideによる移動 / 対話選択 |
-| Ctrl+R / Ctrl+T | fzfで履歴 / ファイル検索 |
-
-| 操作 | Windows / WSL | macOS Terminal.app |
-|---|---|---|
-| `zi`でディレクトリ移動 | Ctrl+Shift+/ | Cmd+Shift+/ |
-| fzfでブランチ検索・checkout | Ctrl+Shift+B | Cmd+Shift+B |
-
-上記はZshの入力待ちで使います。入力途中のコマンドは保持されます。Enterで選択、Escでキャンセルできます。`zi`はzoxideが記録した訪問済みディレクトリを検索します。候補がまだなければ、先に`cd`でいくつかのフォルダを訪問してください。
-
-ブランチ検索は現在のGit作業ツリー（サブフォルダを含む）が対象です。ローカルブランチは`git checkout`、リモート追跡ブランチは`git checkout --track`で切り替えます。Git管理外やコミット前の空リポジトリではメッセージを表示します。既存ブランチと名前が重なる場合や、未コミットの変更と衝突する場合はGitのエラーを表示し、強制上書きしません。リモート一覧はローカルに取得済みの情報を使い、自動fetchは行いません。
-
-ターミナルが2つのキーを内部的にF6 / F7へ変換し、HerdrがZshへ渡します。Zshのウィジェットで実行するため、選んだディレクトリへ元のシェルが移動します。Herdrの既存のAltショートカットは変更しません。F6 / F7自体もZshの入力待ちでは同じ検索を開きます。エディタやAI CLIを実行中は、そのアプリにF6 / F7が届くため、検索にはシェルのペインを選んでください。
-
-## 5. 開発フォルダと端末ごとの差
-
-作業フォルダはプロジェクトごとに自由に選べます。`C:\projects`や`~/projects`の作成は不要です。`cd`や`z`、`zi`、Yaziで目的のフォルダへ移動してから`h`を実行します。この設定は起動時の作業フォルダを変更せず、固定のプロジェクトパスも定義しません。
-
-WSLからWindows側を開く場合は、実際のパスを`/mnt/<ドライブ文字>/...`として指定します。Windows/Linux両方のGitを同じcheckoutで交互に使う場合は、リポジトリの`.gitattributes`や改行設定を確認してください。この設定では既存のGit設定やユーザー名・メールアドレスを変更しません。
-
-端末ごとの追加設定は`~/.zshrc.local`、ログイン時の追加設定は`~/.zprofile.local`に記述できます。これらはchezmoiで管理しません。`XDG_CONFIG_HOME`は両OSで`~/.config`に固定しています。macOSのLazygitもこの配下を使います。miseはZshに組み込み済みですが、言語バージョンは各プロジェクトの`mise.toml`で指定してください。
-
-Claude CodeとCodex CLIは`--packages`で両OSにインストールします。初回は各端末で`claude` / `codex`を起動し、ログインしてください。認証情報は共有しません。このリポジトリにはAPIキー、SSH秘密鍵、AIの認証情報や会話履歴を含めません。AIの利用ルールやSkillsも今回新規に共通化していません。
-
-## 6. 更新
-
-このcheckoutを使う場合：
+既に`~/dotfiles`がある場合は、`git clone`の代わりに次を実行します。
 
 ```bash
 cd ~/dotfiles
 git pull
-bash scripts/bootstrap.sh --preview
-bash scripts/bootstrap.sh --apply
-# パッケージ一覧が変わったとき
 bash scripts/bootstrap.sh --packages
 ```
 
-chezmoiの標準ディレクトリにcloneして管理したい2台目では、代わりに次の流れでも使えます。
+### 5. 設定を反映する
+
+**実行する場所：引き続きUbuntuのタブ。**
+
+既に自分でZshなどを設定している場合は、[既存設定のバックアップ](#既存設定をバックアップしたい)を先に行ってください。
 
 ```bash
-brew install chezmoi
-chezmoi init https://github.com/kikuzak/dotfiles.git
-cd "$(chezmoi source-path)/.."
-bash scripts/bootstrap.sh --packages
-chezmoi diff
-chezmoi apply
-# 以後、標準sourceを使っている端末ではこちらでも更新可能
-chezmoi update
+cd ~/dotfiles
+bash scripts/bootstrap.sh --preview
+bash scripts/bootstrap.sh --apply
 ```
 
-`home/`以下だけがホームへの配置対象です。Brewfile・scripts・windows・このREADMEは配置されません。
+`--preview`では、変更する設定が表示されます。まだ設定がないPCでは、新しく作る内容が表示されます。表示が終わったら`--apply`で反映します。
 
-## 参照・検証
+上書きするか聞かれた場合、このリポジトリの設定を使うなら`overwrite`と入力してEnterを押してください。詳しくは[上書き確認が出た](#上書き確認が出た)を参照してください。
 
-- 元の[「ターミナル環境のおすすめ」](https://chatgpt.com/c/6b1a7e4f-23bc-83ee-b13f-b13019f47278)
-- [Herdr TUI 設定仕様](https://herdr.dev/tui/docs/configuration/)
-- [Herdrキー設定リファレンス](https://herdr.dev/tui/docs/config-reference/)
-- [HomebrewのHerdrパッケージ](https://formulae.brew.sh/formula/herdr)
-- [Terminal.appのキーボード設定（Apple）](https://support.apple.com/en-om/guide/terminal/trmlkbrd/mac)
-- [chezmoiのソースルート](https://www.chezmoi.io/reference/special-files/chezmoiroot/)
-- [Windows Terminalのキー割り当てとsendInput](https://learn.microsoft.com/en-us/windows/terminal/customize-settings/actions)
-- [Hammerspoonのホットキー](https://www.hammerspoon.org/docs/hs.hotkey.html)
-- [Codex CLIのHomebrewパッケージ](https://formulae.brew.sh/cask/codex)
-- [Claude CodeのHomebrewパッケージ](https://formulae.brew.sh/cask/claude-code)
+### 6. Windows Terminalにショートカットを登録する
 
-作成時に以下を確認しました。
+**実行する場所：引き続きUbuntuの`~/dotfiles`。WindowsのPowerShellへ移動する必要はありません。**
 
-- TOML・YAML・JSONの構文確認、およびBash導入スクリプトの`bash -n`が成功。
-- chezmoi v2.75.0で、一時ディレクトリへの`apply`と`verify`が成功。
-- 管理対象は`.zprofile`・`.zshrc`・共通ツール設定と、macOS専用のHammerspoon設定。READMEやBrewfileはホームに配置されないことを確認。
-- `python3 scripts/check-shortcuts.py`で、ローカル・リモートブランチの切替、キャンセル、Git管理外、空リポジトリ、未コミット変更の保護、同じシェルでのディレクトリ移動とキー割り当てを検証。
+```bash
+bash scripts/setup-windows-shortcuts.sh
+```
 
-macOS / WSLでのZsh起動、実際の描画・Altキー入力・AIログインは未検証です。各端末で確認してください。
+このコマンドが、Windows側に次の2つのキーを登録します。Windows Terminalの設定は、変更前に自動でバックアップされます。
+
+| キー | 操作 |
+|---|---|
+| Ctrl+Shift+/ | 訪問したことのあるフォルダを検索して移動 |
+| Ctrl+Shift+B | Gitブランチを検索して切り替え |
+
+`Installed Ctrl+Shift+/ and Ctrl+Shift+B`と表示されれば登録完了です。繰り返し実行しても、同じ登録は増えません。
+
+### 7. 次回からUbuntuのZshで開くようにする
+
+Windows Terminalの「設定」を開き、次を設定します。
+
+1. 左側の「Ubuntu」を選びます。
+2. 「コマンドライン」を`wsl.exe -d Ubuntu --exec zsh -l`に変更します。
+3. 「スタートアップ」で「既定のプロファイル」を「Ubuntu」にします。
+4. 保存します。
+
+Ubuntuの名前が異なる場合は、Windows側のPowerShellで`wsl -l -q`を実行して確認し、コマンド中の`Ubuntu`をその名前に置き換えてください。
+
+今開いているUbuntuのタブでも、次で新しい設定に切り替えられます。
+
+```bash
+exec zsh -l
+```
+
+### 8. 表示用のフォントを設定する
+
+**操作する場所：Windows側のブラウザーとWindows Terminal。**
+
+1. [Nerd Fontsのダウンロードページ](https://www.nerdfonts.com/font-downloads)から「JetBrainsMono」をダウンロードします。
+2. ダウンロードしたファイルを展開し、使う`.ttf`ファイルを右クリックして「インストール」を選びます。
+3. Windows Terminalを開き直し、「設定 → Ubuntu → 外観」でフォントを「JetBrainsMono Nerd Font」または「JetBrainsMono Nerd Font Mono」にします。
+
+これは画面に表示する記号を整える設定です。後回しにしても、コマンドやショートカットは使えます。
+
+これでWindows側の導入は完了です。[動作を確認する](#動作を確認する)へ進んでください。
+
+## macOSの導入手順
+
+Macでは、標準の「ターミナル」アプリを使います。
+
+### 1. インストールに必要なものを用意する
+
+**実行する場所：Macの「ターミナル」。**
+
+```bash
+xcode-select --install
+```
+
+インストール画面が開いたら完了まで進めます。既にインストール済みと表示された場合は次へ進んでください。
+
+### 2. Homebrewを入れる
+
+**実行する場所：Macの「ターミナル」。**
+
+```bash
+/bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
+```
+
+画面の案内に従って進めます。完了後、次をまとめて実行してください。Apple SiliconとIntelのどちらのMacでも使えます。
+
+```bash
+if [ -x /opt/homebrew/bin/brew ]; then
+  eval "$(/opt/homebrew/bin/brew shellenv)"
+else
+  eval "$(/usr/local/bin/brew shellenv)"
+fi
+brew --version
+```
+
+Homebrewのバージョンが表示されれば次へ進めます。既に`brew --version`が使える場合は、この手順を飛ばせます。
+
+### 3. 設定ファイルとツールを入れる
+
+**実行する場所：Macの「ターミナル」。**
+
+```bash
+git clone https://github.com/kikuzak/dotfiles.git ~/dotfiles
+cd ~/dotfiles
+bash scripts/bootstrap.sh --packages
+```
+
+必要なツールに加えて、表示用フォントとHammerspoonがインストールされます。Hammerspoonは、ターミナルでCmdキーを使うショートカットを有効にするためのアプリです。
+
+既に`~/dotfiles`がある場合は、`git clone`の代わりに次を実行します。
+
+```bash
+cd ~/dotfiles
+git pull
+bash scripts/bootstrap.sh --packages
+```
+
+### 4. 設定を反映する
+
+既に自分でZshやHammerspoonを設定している場合は、[既存設定のバックアップ](#既存設定をバックアップしたい)を先に行ってください。
+
+```bash
+cd ~/dotfiles
+bash scripts/bootstrap.sh --preview
+bash scripts/bootstrap.sh --apply
+chsh -s /bin/zsh
+exec zsh -l
+```
+
+`--preview`で変更内容を表示し、`--apply`で反映します。`chsh`ではMacのログインパスワードを求められる場合があります。既にZshを使っているという表示は問題ありません。
+
+上書き確認が出たら、[上書き確認が出た](#上書き確認が出た)を参照してください。
+
+### 5. フォントとOptionキーを設定する
+
+ターミナルの「設定 → プロファイル」で、使用するプロファイルを選びます。
+
+1. 「テキスト」で、フォントを「JetBrainsMono Nerd Font」または「JetBrainsMono Nerd Font Mono」にします。
+2. 「キーボード」で「Optionキーをメタキーとして使用」を有効にします。
+
+これで、HerdrのAltショートカットをMacのOptionキーで操作できます。
+
+### 6. Cmdキーのショートカットを有効にする
+
+1. 「アプリケーション」からHammerspoonを起動します。
+2. 画面の案内に従い、「システム設定 → プライバシーとセキュリティ → アクセシビリティ」でHammerspoonを許可します。
+3. メニューバーのHammerspoonアイコンから「Reload Config」を選びます。
+4. 次回のログイン時にも有効にするため、Hammerspoonの設定で「Launch Hammerspoon at login」を有効にします。
+
+次のキーが、ターミナルを操作している間だけ使えるようになります。
+
+| キー | 操作 |
+|---|---|
+| Cmd+Shift+/ | 訪問したことのあるフォルダを検索して移動 |
+| Cmd+Shift+B | Gitブランチを検索して切り替え |
+
+これでMac側の導入は完了です。
+
+## 動作を確認する
+
+**実行する場所：WindowsではUbuntuのタブ、Macではターミナル。**
+
+まず、次を1行ずつ実行します。
+
+```bash
+codex --version
+claude --version
+cd ~/dotfiles
+lg
+```
+
+最初の2つでバージョンが表示され、`lg`でLazygitが開けば、ツールとZsh設定を使えています。Lazygitは`q`で閉じます。
+
+次に、フォルダの訪問履歴を作ってからHerdrを開きます。
+
+```bash
+cd ~
+cd ~/dotfiles
+h
+```
+
+Herdr内でコマンドを入力できる状態になったら、次を試してください。
+
+| 確認すること | Windows | Mac |
+|---|---|---|
+| フォルダの検索画面が開く | Ctrl+Shift+/ | Cmd+Shift+/ |
+| ブランチの検索画面が開く | Ctrl+Shift+B | Cmd+Shift+B |
+
+候補を選んでEnterを押すと移動・切り替え、Escを押すとキャンセルします。ブランチ検索は、今いるフォルダがGit管理下にあるときに使えます。
+
+この2つの検索は、**Zshでコマンドを入力できる状態**で使ってください。Codexやエディタを操作中は、別のシェルのペインへ移ってから使います。
+
+CodexとClaude Codeは、初回に`codex`と`claude`でそれぞれ起動し、画面の案内に従ってログインしてください。片方を終了して入力待ちに戻ってから、もう片方を起動します。
+
+## 普段の使い方
+
+作業したいフォルダへ`cd`で移動して、`h`でHerdrを開きます。
+
+| コマンド | 操作 |
+|---|---|
+| `h` | Herdrを起動 |
+| `lg` | Lazygitを起動 |
+| `y` | Yaziでフォルダを見る。終了後、そのフォルダへ移動 |
+| `z 名前` | 訪問したことのあるフォルダへ移動 |
+| `zi` | 訪問したことのあるフォルダを検索して移動 |
+| `codex` / `claude` | AI CLIを起動 |
+
+Herdrの操作は両OSで共通です。MacではAltをOptionに読み替えてください。
+
+| キー | 操作 |
+|---|---|
+| Alt+V / Alt+S | 左右に分割 / 上下に分割 |
+| Alt+X / Alt+Z | ペインを閉じる / 最大化を切り替える |
+| Alt+B | サイドバーを開閉 |
+| Alt+1〜9 | タブを切り替える |
+| Alt+Shift+1〜9 | ワークスペースを切り替える |
+| Alt+G / Alt+Y | Lazygit / Yaziを一時的に開く |
+| Alt+C / Alt+A | Claude Code / Codexを一時的なペインで開く |
+| Ctrl+Bを押してから`?` | キー操作の一覧を表示 |
+
+WSLからWindowsのフォルダを開くときは、`C:\`を`/mnt/c/`、`D:\`を`/mnt/d/`に読み替えます。例えば`C:\Users`なら次で移動できます。
+
+```bash
+cd /mnt/c/Users
+```
+
+## 設定を更新する
+
+**実行する場所：WindowsではUbuntuのタブ、Macではターミナル。**
+
+既に導入済みのPCでは、初回の手順をやり直す必要はありません。次を順に実行してください。
+
+```bash
+cd ~/dotfiles
+git pull
+bash scripts/bootstrap.sh --packages
+bash scripts/bootstrap.sh --preview
+bash scripts/bootstrap.sh --apply
+```
+
+Windowsでは、続けてショートカットも登録します。PowerShell 7をまだ入れていない場合は、[Windowsの手順1](#1-windows側のアプリを用意する)にあるPowerShell 7のインストールを先に済ませてください。
+
+```bash
+bash scripts/setup-windows-shortcuts.sh
+```
+
+Macでは、Hammerspoonのメニューから「Reload Config」を選びます。まだHammerspoonを設定していない場合は、[Macの手順6](#6-cmdキーのショートカットを有効にする)を先に行ってください。
+
+最後に、両OSとも次を実行してZshの設定を読み直します。
+
+```bash
+exec zsh -l
+```
+
+Herdrを開いたまま更新した場合は、次も実行するとHerdr自身の設定が再読み込みされます。
+
+```bash
+herdr server reload-config
+```
+
+## 困ったとき
+
+### 上書き確認が出た
+
+次のように表示されることがあります。Herdrなどのアプリが設定を保存し直した場合にも出ます。
+
+```text
+.config/herdr/config.toml has changed since chezmoi last wrote it; action?
+>
+```
+
+このリポジトリの設定にそろえるなら、`>`の後に次を入力してEnterを押します。
+
+```text
+overwrite
+```
+
+自分で変更した内容を残したい場合は、`diff`で差分を確認するか、`quit`で中断してください。確認はファイルごとに出ます。`all-overwrite`を選ぶと、残りの確認対象もまとめて上書きします。
+
+### `lg: command not found`と表示される
+
+Zshの設定を読み直します。
+
+```bash
+exec zsh -l
+```
+
+今度は`lazygit: command not found`と表示されたら、ツールのインストールが必要です。
+
+```bash
+cd ~/dotfiles
+bash scripts/bootstrap.sh --packages
+```
+
+### `Install chezmoi first`と表示される
+
+ツールを入れる前に設定を反映しようとしています。次の順で実行します。
+
+```bash
+cd ~/dotfiles
+bash scripts/bootstrap.sh --packages
+bash scripts/bootstrap.sh --apply
+exec zsh -l
+```
+
+### Windowsで「PowerShell 7が必要」と表示される
+
+**Windows側のPowerShell**を開き、次を実行します。
+
+```powershell
+winget install --id Microsoft.PowerShell --exact --source winget
+```
+
+完了したら、Ubuntuのタブへ戻って次を実行してください。
+
+```bash
+cd ~/dotfiles
+bash scripts/setup-windows-shortcuts.sh
+```
+
+### Windows Terminalの設定ファイルが見つからない
+
+Windows Terminalを一度起動し、「設定」を保存してから再実行してください。Preview版などを使っている場合は、[補足資料](docs/reference.md#windows-terminalの設定ファイルを指定する)の手順で設定ファイルを指定します。
+
+### 検索ショートカットを押しても反応しない
+
+まず、コマンドを入力できるシェルのペインを選んでください。その状態でF6を押すとフォルダ検索、F7を押すとブランチ検索が開きます。ノートPCではFnキーとの同時押しが必要な場合があります。
+
+- F6 / F7では開く場合：Windowsは手順6の登録、MacはHammerspoonの起動・許可・Reload Configを確認します。
+- F6 / F7でも開かない場合：`exec zsh -l`で設定を読み直します。
+
+### `zi`に候補が出ない
+
+`zi`は、これまでに訪問したフォルダを検索します。まず`cd`でいくつかのフォルダへ移動してから、もう一度試してください。
+
+### 既存設定をバックアップしたい
+
+設定を反映する前に、UbuntuまたはMacのターミナルで次を実行してください。バックアップ先のパスが最後に表示されます。
+
+```bash
+backup_dir="$HOME/dotfiles-backup-$(date +%Y%m%d-%H%M%S)"
+mkdir -p "$backup_dir"
+for item in .zshrc .zprofile .config/herdr .config/starship.toml .config/lazygit .config/yazi .config/zsh .hammerspoon; do
+  if [ -e "$HOME/$item" ]; then
+    mkdir -p "$backup_dir/$(dirname "$item")"
+    cp -R "$HOME/$item" "$backup_dir/$item"
+  fi
+done
+printf 'バックアップ先: %s\n' "$backup_dir"
+```
+
+自分で追加する設定は`~/.zshrc.local`、ログイン時の追加設定は`~/.zprofile.local`に書けます。この2つは更新で上書きしません。既存のHammerspoon設定がある場合は、上書き前にバックアップし、このリポジトリの内容と統合してください。
+
+仕組みや管理対象、検証結果、参照した公式資料は[補足資料](docs/reference.md)にまとめています。
