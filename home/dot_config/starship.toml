@@ -4,13 +4,16 @@ format = "$directory$git_branch$git_status$line_break$character"
 right_format = "$cmd_duration"
 
 [directory]
+style = "bold #56b6c2"
 truncation_length = 3
 truncate_to_repo = true
 
 [git_branch]
+style = "bold #61afef"
 symbol = "git:"
 
 [git_status]
+style = "#e5b567"
 disabled = false
 
 [cmd_duration]

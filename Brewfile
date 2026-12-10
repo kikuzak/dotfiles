@@ -1,6 +1,7 @@
 # Run inside macOS or WSL Linux, never Windows PowerShell.
 brew "chezmoi"
 brew "zsh"
+brew "zsh-syntax-highlighting"
 brew "git"
 brew "herdr"
 brew "starship"

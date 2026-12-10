@@ -75,3 +75,6 @@ if (( $+commands[starship] )); then
 fi
 
 # Start Herdr explicitly with h; do not nest it on every shell startup.
+
+# Syntax highlighting must be loaded after all other Zsh widgets.
+[[ -r "$XDG_CONFIG_HOME/zsh/highlighting.zsh" ]] && source "$XDG_CONFIG_HOME/zsh/highlighting.zsh"

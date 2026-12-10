@@ -1,5 +1,16 @@
 # Herdr TUI config, not the separate Herdr desktop app.
 # https://herdr.dev/tui/docs/configuration/
+[theme]
+name = "one-dark"
+
+[terminal]
+{{ if eq .chezmoi.os "darwin" }}
+default_shell = "/bin/zsh"
+{{ else }}
+default_shell = "/usr/bin/zsh"
+{{ end }}
+shell_mode = "login"
+
 [keys]
 prefix = "ctrl+b"
 split_vertical = "alt+v"
@@ -20,6 +31,17 @@ key = "ctrl+shift+/"
 type = "shell"
 command = '"${HERDR_BIN_PATH:-herdr}" pane send-keys "$HERDR_ACTIVE_PANE_ID" f6'
 description = "Search visited directories (zi)"
+
+# Some terminals report Shift+/ as '?' instead of '/'.
+[[keys.command]]
+{{ if eq .chezmoi.os "darwin" }}
+key = "cmd+shift+?"
+{{ else }}
+key = "ctrl+shift+?"
+{{ end }}
+type = "shell"
+command = '"${HERDR_BIN_PATH:-herdr}" pane send-keys "$HERDR_ACTIVE_PANE_ID" f6'
+description = "Search visited directories (shifted slash)"
 
 [[keys.command]]
 {{ if eq .chezmoi.os "darwin" }}
