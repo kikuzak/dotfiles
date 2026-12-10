@@ -40,6 +40,7 @@ with tempfile.TemporaryDirectory(prefix="dotfiles-shortcuts-") as directory:
     fzf.chmod(0o755)
     env = {**os.environ, "PATH": str(bin_dir) + os.pathsep + os.environ["PATH"]}
     env.update(GIT_CONFIG_NOSYSTEM="1", GIT_CONFIG_GLOBAL=os.devnull)
+    env["HERDR_PANE_ID"] = "test-pane"
 
     def git(*args):
         return run(["git", *args], cwd=repo, env=env).stdout.strip()
@@ -98,5 +99,11 @@ with tempfile.TemporaryDirectory(prefix="dotfiles-shortcuts-") as directory:
     assert result.stdout.strip() == str(destination)
     keys = shell("bindkey -M emacs $'\\e[17~'; bindkey -M emacs $'\\e[18~'")
     assert "dotfiles-zi" in keys.stdout and "dotfiles-branch" in keys.stdout
+    outside_herdr = run(
+        ["zsh", "-f", "-c", 'source "$1"; bindkey -M emacs $\'\\e[17~\'; bindkey -M emacs $\'\\e[18~\'',
+         "zsh", str(SHORTCUTS)],
+        cwd=repo, env={k: v for k, v in env.items() if k != "HERDR_PANE_ID"},
+    )
+    assert "dotfiles-zi" not in outside_herdr.stdout and "dotfiles-branch" not in outside_herdr.stdout
     print("PASS: local/remote checkout, cancellation, non-repository, unborn repository,")
-    print("      uncommitted-work protection, directory widget and key bindings")
+    print("      uncommitted-work protection, directory widget and Herdr-only bindings")

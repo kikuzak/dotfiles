@@ -19,6 +19,5 @@ cask "codex"
 cask "claude-code"
 
 if OS.mac?
-  cask "hammerspoon"
   cask "font-jetbrains-mono-nerd-font"
 end

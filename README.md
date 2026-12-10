@@ -23,13 +23,12 @@ Windowsでは「Windows Terminal」というアプリを開き、その中の「
 
 ```powershell
 winget install --id Microsoft.WindowsTerminal --exact --source winget
-winget install --id Microsoft.PowerShell --exact --source winget
 wsl --install -d Ubuntu
 ```
 
 既にインストールされていると表示されたものは、そのまま次へ進んで構いません。再起動を求められたらWindowsを再起動します。
 
-PowerShell 7は、あとでWindows Terminalにショートカットを登録するときに使います。普段の作業はUbuntuで行います。
+普段の作業はUbuntuで行います。ショートカットはHerdrの設定で管理します。
 
 ### 2. Ubuntuを開く
 
@@ -101,24 +100,7 @@ bash scripts/bootstrap.sh --apply
 
 上書きするか聞かれた場合、このリポジトリの設定を使うなら`overwrite`と入力してEnterを押してください。詳しくは[上書き確認が出た](#上書き確認が出た)を参照してください。
 
-### 6. Windows Terminalにショートカットを登録する
-
-**実行する場所：引き続きUbuntuの`~/dotfiles`。WindowsのPowerShellへ移動する必要はありません。**
-
-```bash
-bash scripts/setup-windows-shortcuts.sh
-```
-
-このコマンドが、Windows側に次の2つのキーを登録します。Windows Terminalの設定は、変更前に自動でバックアップされます。
-
-| キー | 操作 |
-|---|---|
-| Ctrl+Shift+/ | 訪問したことのあるフォルダを検索して移動 |
-| Ctrl+Shift+B | Gitブランチを検索して切り替え |
-
-`Installed Ctrl+Shift+/ and Ctrl+Shift+B`と表示されれば登録完了です。繰り返し実行しても、同じ登録は増えません。
-
-### 7. 次回からUbuntuのZshで開くようにする
+### 6. 次回からUbuntuのZshで開くようにする
 
 Windows Terminalの「設定」を開き、次を設定します。
 
@@ -135,7 +117,7 @@ Ubuntuの名前が異なる場合は、Windows側のPowerShellで`wsl -l -q`を�
 exec zsh -l
 ```
 
-### 8. 表示用のフォントを設定する
+### 7. 表示用のフォントを設定する
 
 **操作する場所：Windows側のブラウザーとWindows Terminal。**
 
@@ -192,7 +174,7 @@ cd ~/dotfiles
 bash scripts/bootstrap.sh --packages
 ```
 
-必要なツールに加えて、表示用フォントとHammerspoonがインストールされます。Hammerspoonは、ターミナルでCmdキーを使うショートカットを有効にするためのアプリです。
+必要なツールに加えて、表示用フォントがインストールされます。ショートカットはHerdrの設定で管理します。
 
 既に`~/dotfiles`がある場合は、`git clone`の代わりに次を実行します。
 
@@ -204,7 +186,7 @@ bash scripts/bootstrap.sh --packages
 
 ### 4. 設定を反映する
 
-既に自分でZshやHammerspoonを設定している場合は、[既存設定のバックアップ](#既存設定をバックアップしたい)を先に行ってください。
+既に自分でZshなどを設定している場合は、[既存設定のバックアップ](#既存設定をバックアップしたい)を先に行ってください。
 
 ```bash
 cd ~/dotfiles
@@ -226,20 +208,6 @@ exec zsh -l
 2. 「キーボード」で「Optionキーをメタキーとして使用」を有効にします。
 
 これで、HerdrのAltショートカットをMacのOptionキーで操作できます。
-
-### 6. Cmdキーのショートカットを有効にする
-
-1. 「アプリケーション」からHammerspoonを起動します。
-2. 画面の案内に従い、「システム設定 → プライバシーとセキュリティ → アクセシビリティ」でHammerspoonを許可します。
-3. メニューバーのHammerspoonアイコンから「Reload Config」を選びます。
-4. 次回のログイン時にも有効にするため、Hammerspoonの設定で「Launch Hammerspoon at login」を有効にします。
-
-次のキーが、ターミナルを操作している間だけ使えるようになります。
-
-| キー | 操作 |
-|---|---|
-| Cmd+Shift+/ | 訪問したことのあるフォルダを検索して移動 |
-| Cmd+Shift+B | Gitブランチを検索して切り替え |
 
 これでMac側の導入は完了です。
 
@@ -273,9 +241,13 @@ Herdr内でコマンドを入力できる状態になったら、次を試して
 | フォルダの検索画面が開く | Ctrl+Shift+/ | Cmd+Shift+/ |
 | ブランチの検索画面が開く | Ctrl+Shift+B | Cmd+Shift+B |
 
+この表のキーは、**Herdrに入力が届くターミナルでのみ使えます**。標準Terminal.appはCmdキーをシェルへ渡さないため、Macでは表のCmd版は使えません。指定されたキーはHerdrに登録していますが、この組み合わせで使うには、キーの再選定かターミナルの変更が必要です。WindowsのCtrl+Shiftも、ターミナルによってCtrlだけの入力と区別できない場合があります。OSやWindows Terminalへ追加のキー登録は行いません。
+
 候補を選んでEnterを押すと移動・切り替え、Escを押すとキャンセルします。ブランチ検索は、今いるフォルダがGit管理下にあるときに使えます。
 
 この2つの検索は、**Zshでコマンドを入力できる状態**で使ってください。Codexやエディタを操作中は、別のシェルのペインへ移ってから使います。
+
+Herdrを使っていない通常のターミナルには、この2つの検索ショートカットを登録しません。
 
 CodexとClaude Codeは、初回に`codex`と`claude`でそれぞれ起動し、画面の案内に従ってログインしてください。片方を終了して入力待ちに戻ってから、もう片方を起動します。
 
@@ -325,13 +297,7 @@ bash scripts/bootstrap.sh --preview
 bash scripts/bootstrap.sh --apply
 ```
 
-Windowsでは、続けてショートカットも登録します。PowerShell 7をまだ入れていない場合は、[Windowsの手順1](#1-windows側のアプリを用意する)にあるPowerShell 7のインストールを先に済ませてください。
-
-```bash
-bash scripts/setup-windows-shortcuts.sh
-```
-
-Macでは、Hammerspoonのメニューから「Reload Config」を選びます。まだHammerspoonを設定していない場合は、[Macの手順6](#6-cmdキーのショートカットを有効にする)を先に行ってください。
+Windows側のショートカット登録やHammerspoonの設定は不要です。以前の版でそれらを登録した場合は、次の[以前のキー登録を取り消す](#以前のキー登録を取り消す)も行ってください。
 
 最後に、両OSとも次を実行してZshの設定を読み直します。
 
@@ -390,31 +356,27 @@ bash scripts/bootstrap.sh --apply
 exec zsh -l
 ```
 
-### Windowsで「PowerShell 7が必要」と表示される
-
-**Windows側のPowerShell**を開き、次を実行します。
-
-```powershell
-winget install --id Microsoft.PowerShell --exact --source winget
-```
-
-完了したら、Ubuntuのタブへ戻って次を実行してください。
-
-```bash
-cd ~/dotfiles
-bash scripts/setup-windows-shortcuts.sh
-```
-
-### Windows Terminalの設定ファイルが見つからない
-
-Windows Terminalを一度起動し、「設定」を保存してから再実行してください。Preview版などを使っている場合は、[補足資料](docs/reference.md#windows-terminalの設定ファイルを指定する)の手順で設定ファイルを指定します。
-
 ### 検索ショートカットを押しても反応しない
 
 まず、コマンドを入力できるシェルのペインを選んでください。その状態でF6を押すとフォルダ検索、F7を押すとブランチ検索が開きます。ノートPCではFnキーとの同時押しが必要な場合があります。
 
-- F6 / F7では開く場合：Windowsは手順6の登録、MacはHammerspoonの起動・許可・Reload Configを確認します。
-- F6 / F7でも開かない場合：`exec zsh -l`で設定を読み直します。
+- F6 / F7では開く場合：検索機能は読み込めています。指定の修飾キーがHerdrに届いていない可能性があります。Herdrのキー一覧（Ctrl+Bを押してから`?`）で登録を確認してください。
+- F6 / F7でも開かない場合：Herdr内で`exec zsh -l`を実行して設定を読み直します。Herdr外では検索キーを登録していません。
+
+### 以前のキー登録を取り消す
+
+以前のREADMEに従ってWindows TerminalやHammerspoonへキーを登録した場合だけ、次を実行してください。新しく導入するPCには不要です。
+
+**実行する場所：WindowsではUbuntuのタブ、Macではターミナル。**
+
+```bash
+cd ~/dotfiles
+bash scripts/remove-legacy-shortcuts.sh
+```
+
+Windowsでは、以前このリポジトリが追加した2つのキー登録だけを削除します。変更前の設定はバックアップします。元からあったキーを以前の登録で上書きしていた場合、その復元には以前作成された`settings.json.backup-日時`を使ってください。
+
+Macでは、以前配布したHammerspoon設定と内容が完全に一致する場合だけ、バックアップして無効にします。その後、Hammerspoonで「Reload Config」を選ぶか、Hammerspoonを終了してください。自分で編集していた場合は自動変更せず、その旨を表示します。
 
 ### `zi`に候補が出ない
 
@@ -427,7 +389,7 @@ Windows Terminalを一度起動し、「設定」を保存してから再実行�
 ```bash
 backup_dir="$HOME/dotfiles-backup-$(date +%Y%m%d-%H%M%S)"
 mkdir -p "$backup_dir"
-for item in .zshrc .zprofile .config/herdr .config/starship.toml .config/lazygit .config/yazi .config/zsh .hammerspoon; do
+for item in .zshrc .zprofile .config/herdr .config/starship.toml .config/lazygit .config/yazi .config/zsh; do
   if [ -e "$HOME/$item" ]; then
     mkdir -p "$backup_dir/$(dirname "$item")"
     cp -R "$HOME/$item" "$backup_dir/$item"
@@ -436,6 +398,6 @@ done
 printf 'バックアップ先: %s\n' "$backup_dir"
 ```
 
-自分で追加する設定は`~/.zshrc.local`、ログイン時の追加設定は`~/.zprofile.local`に書けます。この2つは更新で上書きしません。既存のHammerspoon設定がある場合は、上書き前にバックアップし、このリポジトリの内容と統合してください。
+自分で追加する設定は`~/.zshrc.local`、ログイン時の追加設定は`~/.zprofile.local`に書けます。この2つは更新で上書きしません。
 
 仕組みや管理対象、検証結果、参照した公式資料は[補足資料](docs/reference.md)にまとめています。

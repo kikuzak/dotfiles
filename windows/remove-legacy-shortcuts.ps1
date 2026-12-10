@@ -26,27 +26,22 @@ try {
 } finally {
   $document.Dispose()
 }
-$shortcuts = Get-Content -LiteralPath (Join-Path $PSScriptRoot 'terminal-actions.example.json') -Raw |
-  ConvertFrom-Json -AsHashtable
-$ourIds = @($shortcuts.actions | ForEach-Object { $_.id })
-$ourKeys = @($shortcuts.keybindings | ForEach-Object { $_.keys })
+$ourIds = @('User.DotfilesDirectorySearch', 'User.DotfilesBranchSearch')
+$changed = $false
 
-# Preserve unrelated actions and keybindings, including older inline key syntax.
+# Remove only the IDs installed by the earlier dotfiles version.
 foreach ($section in @('actions', 'keybindings')) {
   $kept = @(
     foreach ($entry in @($settings[$section])) {
-      if ($null -eq $entry -or $entry.id -in $ourIds) { continue }
-      if ($entry.Contains('keys')) {
-        $remaining = @($entry.keys | Where-Object { $_ -notin $ourKeys })
-        if ($remaining.Count -eq 0) { continue }
-        $entry.keys = if ($remaining.Count -eq 1) { $remaining[0] } else { $remaining }
-      }
+      if ($null -eq $entry) { continue }
+      if ($entry.id -in $ourIds) { $changed = $true; continue }
       $entry
     }
   )
-  $settings[$section] = @($kept) + @($shortcuts[$section])
+  if ($settings.Contains($section)) { $settings[$section] = @($kept) }
 }
+if (-not $changed) { Write-Output 'No legacy dotfiles shortcuts found. Nothing changed.'; exit 0 }
 $backup = $SettingsPath + '.backup-' + (Get-Date -Format 'yyyyMMdd-HHmmss-ffff')
 Copy-Item -LiteralPath $SettingsPath -Destination $backup
 $settings | ConvertTo-Json -Depth 100 | Set-Content -LiteralPath $SettingsPath -Encoding utf8NoBOM
-Write-Output "Installed Ctrl+Shift+/ and Ctrl+Shift+B. Backup: $backup"
+Write-Output "Removed legacy dotfiles shortcuts. Backup: $backup"

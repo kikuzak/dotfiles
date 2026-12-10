@@ -10,6 +10,27 @@ toggle_sidebar = "alt+b"
 switch_tab = "alt+1..9"
 switch_workspace = "alt+shift+1..9"
 
+# These actions belong to Herdr. No host-terminal key registration is used.
+[[keys.command]]
+{{ if eq .chezmoi.os "darwin" }}
+key = "cmd+shift+/"
+{{ else }}
+key = "ctrl+shift+/"
+{{ end }}
+type = "shell"
+command = '"${HERDR_BIN_PATH:-herdr}" pane send-keys "$HERDR_ACTIVE_PANE_ID" f6'
+description = "Search visited directories (zi)"
+
+[[keys.command]]
+{{ if eq .chezmoi.os "darwin" }}
+key = "cmd+shift+b"
+{{ else }}
+key = "ctrl+shift+b"
+{{ end }}
+type = "shell"
+command = '"${HERDR_BIN_PATH:-herdr}" pane send-keys "$HERDR_ACTIVE_PANE_ID" f7'
+description = "Search and checkout Git branch"
+
 [[keys.command]]
 key = "alt+g"
 type = "popup"

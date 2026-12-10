@@ -1,86 +1,77 @@
 # 設定の補足資料
 
-導入の順番は[README](../README.md)を参照してください。このページは、設定を変更するときや、標準の手順で進められないときのための資料です。
+導入の順番は[README](../README.md)を参照してください。
 
 ## 管理するファイル
 
-`home/`以下をchezmoiでホームディレクトリへ配置します。例えば`home/dot_zshrc`は`~/.zshrc`になります。README、Brewfile、scripts、windows、docsはホームへ配置しません。
+`home/`以下をchezmoiでホームへ配置します。例えば`home/dot_zshrc`は`~/.zshrc`になります。README、Brewfile、scripts、windows、docsはホームへ配置しません。
 
 | ファイル | 内容 |
 |---|---|
 | `~/.zprofile` | ログイン時にHomebrewを使えるようにする |
-| `~/.zshrc` | シェル、履歴、補完、各ツール、ショートカットの読み込み |
-| `~/.config/herdr/config.toml` | Herdrのキー設定 |
-| `~/.config/zsh/shortcuts.zsh` | フォルダ移動・ブランチ検索 |
+| `~/.zshrc` | シェル、履歴、補完、各ツールの読み込み |
+| `~/.config/herdr/config.toml` | Herdr内のキー設定。OSに応じて生成 |
+| `~/.config/zsh/shortcuts.zsh` | Herdr内でだけ使う検索用の補助処理 |
 | `~/.config/starship.toml` | プロンプト表示 |
 | `~/.config/lazygit/config.yml` | Lazygitの表示 |
 | `~/.config/yazi/yazi.toml` | Yaziの表示 |
-| `~/.hammerspoon/init.lua` | MacのTerminal.app用ショートカット。macOSだけに配置 |
 
-`~/.zshrc.local`と`~/.zprofile.local`は端末ごとの追加設定用です。リポジトリでは管理しません。APIキー、SSH秘密鍵、AIの認証情報や会話履歴も共有しません。
+`~/.zshrc.local`と`~/.zprofile.local`は端末ごとの追加設定用です。APIキー、SSH秘密鍵、AIの認証情報や会話履歴は共有しません。
 
-`XDG_CONFIG_HOME`は`~/.config`に固定しています。macOSのLazygitもこの配下の設定を使います。miseはシェルに組み込みますが、言語バージョンは各プロジェクトの`mise.toml`で指定してください。
+`XDG_CONFIG_HOME`は`~/.config`に固定しています。macOSのLazygitもこの設定を使います。言語バージョンは各プロジェクトの`mise.toml`で指定します。
 
-## Windows Terminalの設定ファイルを指定する
+## 検索ショートカットの範囲
 
-Windows Terminalの「設定 → JSONファイルを開く」で、使用中の`settings.json`を確認します。そのWindowsのパスを指定して、Ubuntuで次を実行します。
+検索キーの登録場所はHerdrの`[[keys.command]]`です。Windows Terminalのキー登録やHammerspoonは使いません。
+
+Herdrが検索キーを受け取ると、対象ペインへ内部キーF6 / F7を送ります。Zshの補助処理は`HERDR_PANE_ID`がある場合だけ有効になります。Herdr外ではF6 / F7の検索も登録しません。ディレクトリ移動は元のZshで実行し、入力途中のコマンドは保持します。
+
+コマンドを入力できるZshのペインで使います。エディタやAI CLIの操作中は、そのアプリが内部キーを受け取るため、検索にはシェルのペインを選んでください。
+
+## 指定キーを受信できるかはターミナルに依存する
+
+Herdrは、外側のターミナルから届いたキーだけを処理できます。標準Terminal.appはCmdキーをシェルへ渡さないため、設定に`cmd+shift`を書くだけではCmd版は使えません。従来のキー入力方式ではCtrl+ShiftもCtrlだけの入力と同じになる場合があります。
+
+このリポジトリでは指定されたキーをHerdrに登録しますが、届かないキーをOS全体で変換する設定は追加しません。物理キーでの動作と、Herdr内の処理自体の検証は区別します。
+
+## ブランチ検索
+
+現在のGit作業ツリー内で使います。ローカルブランチは`git checkout`、リモート追跡ブランチは`git checkout --track`で切り替えます。リモート一覧は取得済みの情報を使い、自動fetchはしません。未コミット変更との衝突時などはGitのエラーを表示して停止し、強制切り替えはしません。
+
+## 以前のターミナル全体への登録を撤去する
+
+READMEの`bash scripts/remove-legacy-shortcuts.sh`は、以前の版を適用した人向けの復旧用です。新規導入には不要です。
+
+Windows側の削除は、以前の登録で作った`User.DotfilesDirectorySearch`と`User.DotfilesBranchSearch`というIDだけが対象です。PowerShell 7はその以前の設定を削除するためだけに使います。Windows Terminal Previewなど、設定の保存先が異なる場合は次のように指定します。
 
 ```bash
 cd ~/dotfiles
-bash scripts/setup-windows-shortcuts.sh -SettingsPath 'C:\実際の保存先\settings.json'
+bash scripts/remove-legacy-shortcuts.sh -SettingsPath 'C:\実際の保存先\settings.json'
 ```
 
-スクリプトは変更前のファイルを同じフォルダに`settings.json.backup-日時`という名前で保存します。既存の設定値は保持し、検索用のキー割り当てを追加・更新します。JSONのコメントと整形は保存時に変わります。
+Mac側では、以前配布した`~/.hammerspoon/init.lua`のSHA-256を確認してからバックアップして無効にします。手動で編集されている場合は自動変更しません。Hammerspoon自体のアンインストールはしません。
 
-手動で登録する場合は、`windows/terminal-actions.example.json`にある`actions`と`keybindings`の各要素を、使用中の`settings.json`の同名の配列に追加します。ファイル全体を置き換えるものではありません。
+## chezmoiの保存場所
 
-`windows/terminal-profile.example.json`はUbuntu用プロファイルの例です。手動で登録する場合は`profiles.list`に要素として追加します。
+READMEでは、`~/dotfiles`を保存場所にして`bootstrap.sh`から操作します。スクリプトはこのリポジトリを`--source`で指定します。chezmoiの標準保存場所は変更しません。
 
-## 検索ショートカットの仕組み
+## 検証と制限
 
-Windows TerminalとHammerspoonが、指定したキーをF6 / F7へ変換します。Herdrがそのキーをシェルへ渡し、Zshの検索機能を起動します。フォルダ移動は元のZshで実行するため、検索画面を閉じた後も移動先に留まります。入力途中のコマンドは保持します。
+`python3 scripts/check-shortcuts.py`で、ローカル・リモートブランチの切替、キャンセル、Git管理外、空リポジトリ、未コミット変更の保護、同じシェルでのディレクトリ移動、Herdr外に検索キーを登録しないことを確認します。
 
-このため、F6 / F7自体もシェルで同じ検索を開きます。エディタやAI CLIを実行中は、そのアプリにF6 / F7が届きます。
+TOMLとシェルの構文、chezmoiの両OS向けの生成も確認しました。一時ホーム・専用セッションのHerdr 0.9.5で両OS向けの設定を読み込み、警告なしで適用できることを確認しました。これは物理キーの受信を保証する検証ではありません。
 
-ブランチ検索は現在のGit作業ツリー内で使います。ローカルブランチは`git checkout`、リモート追跡ブランチは`git checkout --track`で切り替えます。リモート一覧は取得済みの情報を使い、自動fetchはしません。未コミット変更と衝突するときや同名ブランチがあるときは、Gitのエラーを表示して停止します。強制切り替えはしません。
+復旧コマンドは、一時的なWindows設定とホームで検証しました。以前追加したIDだけの削除、繰り返し実行、Macの未編集設定のバックアップと無効化、編集済み設定の保護を確認しました。
 
-## chezmoiの使い方
-
-READMEでは、`~/dotfiles`を保存場所にして`bootstrap.sh`から操作する方法に統一しています。スクリプトはこのリポジトリを`--source`で指定します。chezmoiの標準保存場所は変更しません。
-
-chezmoiの標準保存場所で管理する場合は、代わりに次の方法でも使えます。READMEの方法とどちらか一方を選んでください。
-
-```bash
-brew install chezmoi
-chezmoi init https://github.com/kikuzak/dotfiles.git
-cd "$(chezmoi source-path)/.."
-bash scripts/bootstrap.sh --packages
-chezmoi diff
-chezmoi apply
-```
-
-この方法を選んだ端末では、以後`chezmoi update`で設定を取得・反映できます。Windowsのショートカット登録とMacのHammerspoonの設定は、READMEと同じく必要です。
-
-## 検証
-
-- TOML・YAML・JSONの構文確認。
-- Bash / Zshの構文確認。
-- chezmoi v2.75.0で一時フォルダへ適用し、再検証。macOSだけにHammerspoon設定が配置されることを確認。
-- UbuntuのZshで`python3 scripts/check-shortcuts.py`を実行し、ローカル・リモートブランチの切替、キャンセル、Git管理外、空リポジトリ、未コミット変更の保護、同じシェルでのディレクトリ移動とキー割り当てを確認。
-- Windows Terminalの設定登録を一時ファイルで確認。既存値の保持、バックアップ、繰り返し実行を確認。
-- READMEのBashコマンド28か所の構文と、文書内リンクを確認。`setup-windows-shortcuts.sh`をWSLから実行し、テスト用のWindows設定ファイルにキーが登録されることを確認。
-
-macOS実機でのキー入力、Hammerspoonの許可画面、各AIサービスへのログインは未検証です。
+Macの実機キー入力と各AIサービスへのログインは未検証です。
 
 ## 公式資料
 
 - [Homebrew](https://brew.sh/)
-- [PowerShell 7のインストール](https://learn.microsoft.com/ja-jp/powershell/scripting/install/installing-powershell-on-windows)
 - [Windows Terminalの設定](https://learn.microsoft.com/ja-jp/windows/terminal/customize-settings/profile-general)
-- [Windows Terminalのキー割り当て](https://learn.microsoft.com/en-us/windows/terminal/customize-settings/actions)
 - [Terminal.appのキーボード設定](https://support.apple.com/en-om/guide/terminal/trmlkbrd/mac)
-- [Hammerspoon](https://www.hammerspoon.org/)
 - [Herdrの設定](https://herdr.dev/tui/docs/configuration/)
+- [Herdrのキー入力と制約](https://herdr.dev/tui/docs/keyboard/)
+- [Herdrのペイン操作](https://herdr.dev/tui/docs/cli-reference/)
 - [Codex CLIのHomebrewパッケージ](https://formulae.brew.sh/cask/codex)
 - [Claude CodeのHomebrewパッケージ](https://formulae.brew.sh/cask/claude-code)
-- [chezmoiのソースルート指定](https://www.chezmoi.io/reference/special-files/chezmoiroot/)

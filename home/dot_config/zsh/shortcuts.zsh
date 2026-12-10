@@ -1,5 +1,6 @@
-# The host terminal translates the OS-specific shortcuts to F6 and F7.
-# Herdr forwards these keys to Zsh. Directory changes happen in this shell.
+# Herdr dispatches its custom actions to this shell through F6 / F7.
+# Register the shell helpers only in Herdr panes, never in ordinary terminals.
+[[ -n ${HERDR_PANE_ID:-} ]] || return 0
 
 function dotfiles-git-checkout() {
   if [[ $(command git rev-parse --is-inside-work-tree 2>/dev/null) != true ]]; then
