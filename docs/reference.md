@@ -1,6 +1,6 @@
 # 設定の補足資料
 
-導入の順番は[README](../README.md)を参照してください。
+導入は[Windowsの手順](setup/windows.md)または[macOSの手順](setup/macos.md)を参照してください。文書全体の案内は[README](../README.md)にあります。
 
 ## 管理するファイル
 
@@ -16,6 +16,7 @@
 | `~/.config/starship.toml` | プロンプト表示 |
 | `~/.config/lazygit/config.yml` | Lazygitの表示 |
 | `~/.config/yazi/yazi.toml` | Yaziの表示 |
+| `~/.codex/AGENTS.md` | Codexを各プロジェクトで使うときの個人共通の作業方針 |
 
 `~/.zshrc.local`と`~/.zprofile.local`は端末ごとの追加設定用です。APIキー、SSH秘密鍵、AIの認証情報や会話履歴は共有しません。
 
@@ -47,7 +48,7 @@ Herdrは、外側のターミナルから届いたキーだけを処理できま
 
 ## 以前のターミナル全体への登録を撤去する
 
-READMEの`bash scripts/remove-legacy-shortcuts.sh`は、以前の版を適用した人向けの復旧用です。新規導入には不要です。
+[トラブル対応](troubleshooting.md#以前のキー登録を取り消す)の`bash scripts/remove-legacy-shortcuts.sh`は、以前の版を適用した人向けの復旧用です。新規導入には不要です。
 
 Windows側の削除は、以前の登録で作った`User.DotfilesDirectorySearch`と`User.DotfilesBranchSearch`というIDだけが対象です。PowerShell 7はその以前の設定を削除するためだけに使います。Windows Terminal Previewなど、設定の保存先が異なる場合は次のように指定します。
 
@@ -60,7 +61,7 @@ Mac側では、以前配布した`~/.hammerspoon/init.lua`のSHA-256を確認し
 
 ## chezmoiの保存場所
 
-READMEでは、`~/dotfiles`を保存場所にして`bootstrap.sh`から操作します。スクリプトはこのリポジトリを`--source`で指定します。chezmoiの標準保存場所は変更しません。
+各導入ガイドでは、`~/dotfiles`を保存場所にして`bootstrap.sh`から操作します。スクリプトはこのリポジトリを`--source`で指定します。chezmoiの標準保存場所は変更しません。
 
 ## 検証と制限
 
