@@ -1,0 +1,74 @@
+# Also works in non-login shells started by a multiplexer.
+if ! (( $+commands[brew] )); then
+  if [[ -x /opt/homebrew/bin/brew ]]; then
+    eval "$(/opt/homebrew/bin/brew shellenv)"
+  elif [[ -x /home/linuxbrew/.linuxbrew/bin/brew ]]; then
+    eval "$(/home/linuxbrew/.linuxbrew/bin/brew shellenv)"
+  elif [[ -x /usr/local/bin/brew ]]; then
+    eval "$(/usr/local/bin/brew shellenv)"
+  fi
+fi
+
+# All managed tools use ~/.config on both hosts.
+export XDG_CONFIG_HOME="$HOME/.config"
+export XDG_CACHE_HOME="${XDG_CACHE_HOME:-$HOME/.cache}"
+export XDG_STATE_HOME="${XDG_STATE_HOME:-$HOME/.local/state}"
+export STARSHIP_CONFIG="$XDG_CONFIG_HOME/starship.toml"
+typeset -U path PATH
+path=("$HOME/.local/bin" $path)
+if (( $+commands[nvim] )); then
+  export EDITOR=nvim
+else
+  export EDITOR=vi
+fi
+export VISUAL="$EDITOR"
+
+mkdir -p "$XDG_STATE_HOME/zsh" "$XDG_CACHE_HOME/zsh"
+HISTFILE="$XDG_STATE_HOME/zsh/history"
+HISTSIZE=50000
+SAVEHIST=50000
+setopt APPEND_HISTORY SHARE_HISTORY HIST_IGNORE_ALL_DUPS
+setopt HIST_IGNORE_SPACE HIST_REDUCE_BLANKS INTERACTIVE_COMMENTS
+autoload -Uz compinit
+compinit -d "$XDG_CACHE_HOME/zsh/zcompdump-$ZSH_VERSION"
+bindkey -e
+
+alias ll='ls -lah'
+alias lg='lazygit'
+alias h='herdr'
+
+# Keep cd/ls/cat/git unchanged for scripts and existing habits.
+if (( $+commands[fd] )); then
+  export FZF_DEFAULT_COMMAND='fd --type f --hidden --exclude .git'
+  export FZF_CTRL_T_COMMAND="$FZF_DEFAULT_COMMAND"
+  export FZF_ALT_C_COMMAND='fd --type d --hidden --exclude .git'
+fi
+if (( $+commands[fzf] )); then
+  source <(fzf --zsh)
+fi
+if (( $+commands[zoxide] )); then
+  eval "$(zoxide init zsh)"
+fi
+if (( $+commands[mise] )); then
+  eval "$(mise activate zsh)"
+fi
+
+# Exit Yazi and keep the last directory in this shell.
+function y() {
+  local tmp cwd
+  tmp="$(mktemp)" || return
+  command yazi "$@" --cwd-file="$tmp"
+  if [[ -s "$tmp" ]]; then
+    cwd="$(cat -- "$tmp")"
+    [[ -d "$cwd" ]] && builtin cd -- "$cwd"
+  fi
+  rm -f -- "$tmp"
+}
+
+# Machine-specific paths, identity and overrides stay out of this repo.
+[[ -r "$HOME/.zshrc.local" ]] && source "$HOME/.zshrc.local"
+if (( $+commands[starship] )); then
+  eval "$(starship init zsh)"
+fi
+
+# Start Herdr explicitly with h; do not nest it on every shell startup.

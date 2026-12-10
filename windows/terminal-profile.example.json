@@ -1,0 +1,10 @@
+{
+  "name": "Ubuntu (Zsh)",
+  "commandline": "wsl.exe -d Ubuntu --exec zsh -l",
+  "startingDirectory": "~",
+  "font": {
+    "face": "JetBrainsMono Nerd Font",
+    "size": 13
+  },
+  "colorScheme": "Campbell"
+}

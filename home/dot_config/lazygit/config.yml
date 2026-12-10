@@ -1,0 +1,8 @@
+# XDG_CONFIG_HOME in .zshrc also selects this path on macOS.
+gui:
+  showRandomTip: false
+  nerdFontsVersion: "3"
+git:
+  pagers:
+    - colorArg: always
+      pager: delta --dark --paging=never

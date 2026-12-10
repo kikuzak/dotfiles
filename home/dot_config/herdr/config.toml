@@ -1,0 +1,39 @@
+# Herdr TUI config, not the separate Herdr desktop app.
+# https://herdr.dev/tui/docs/configuration/
+[keys]
+prefix = "ctrl+b"
+split_vertical = "alt+v"
+split_horizontal = "alt+s"
+close_pane = "alt+x"
+zoom = "alt+z"
+toggle_sidebar = "alt+b"
+switch_tab = "alt+1..9"
+switch_workspace = "alt+shift+1..9"
+
+[[keys.command]]
+key = "alt+g"
+type = "popup"
+command = "lazygit"
+description = "Open Lazygit"
+width = "90%"
+height = "90%"
+
+[[keys.command]]
+key = "alt+y"
+type = "popup"
+command = "yazi"
+description = "Open Yazi"
+width = "90%"
+height = "90%"
+
+[[keys.command]]
+key = "alt+c"
+type = "pane"
+command = "claude"
+description = "Open Claude Code"
+
+[[keys.command]]
+key = "alt+a"
+type = "pane"
+command = "codex"
+description = "Open Codex"
