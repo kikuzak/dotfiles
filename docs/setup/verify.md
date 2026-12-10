@@ -28,7 +28,8 @@ Herdr内でコマンドを入力できる状態になったら、次を試して
 | 確認すること | Windows | Mac |
 |---|---|---|
 | フォルダの検索画面が開く | Ctrl+Shift+/ | Cmd+Shift+/ |
-| ブランチの検索画面が開く | Ctrl+Shift+B | Cmd+Shift+B |
+| ブランチの検索画面が開く | Ctrl+Shift+. | Cmd+Shift+. |
+| Yaziが開く | Ctrl+Shift+Y | Cmd+Shift+Y |
 
 この表のキーは、**Herdrに入力が届くターミナルでのみ使えます**。標準Terminal.appはCmdキーをシェルへ渡さないため、Macでは表のCmd版は使えません。指定されたキーはHerdrに登録していますが、この組み合わせで使うには、キーの再選定かターミナルの変更が必要です。WindowsのCtrl+Shiftも、ターミナルによってCtrlだけの入力と区別できない場合があります。OSやWindows Terminalへ追加のキー登録は行いません。
 

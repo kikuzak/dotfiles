@@ -17,6 +17,8 @@
 
 Herdrの操作は両OSで共通です。MacではAltをOptionに読み替えてください。
 
+Herdrの配色はTokyo Nightを基に、左サイドバーを濃紺、選択行を青にしています。ターミナル部分と左の一覧を見分けやすくするための設定です。
+
 | キー | 操作 |
 |---|---|
 | Alt+V / Alt+S | 左右に分割 / 上下に分割 |
@@ -27,6 +29,14 @@ Herdrの操作は両OSで共通です。MacではAltをOptionに読み替えて�
 | Alt+G / Alt+Y | Lazygit / Yaziを一時的に開く |
 | Alt+C / Alt+A | Claude Code / Codexを一時的なペインで開く |
 | Ctrl+Bを押してから`?` | キー操作の一覧を表示 |
+
+| 操作 | Windows / WSL | macOS |
+|---|---|---|
+| フォルダを検索して移動 | Ctrl+Shift+/ | Cmd+Shift+/ |
+| ブランチを検索してcheckout | Ctrl+Shift+. | Cmd+Shift+. |
+| Yaziを一時的に開く | Ctrl+Shift+Y | Cmd+Shift+Y |
+
+Yaziは従来のAlt+Yでも開けます。Cmdキーなどがターミナルから届かない場合の制約は、[動作確認](setup/verify.md)を参照してください。
 
 WSLからWindowsのフォルダを開くときは、`C:\`を`/mnt/c/`、`D:\`を`/mnt/d/`に読み替えます。例えば`C:\Users`なら次で移動できます。
 

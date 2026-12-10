@@ -1,7 +1,15 @@
 # Herdr TUI config, not the separate Herdr desktop app.
 # https://herdr.dev/tui/docs/configuration/
 [theme]
-name = "one-dark"
+name = "tokyo-night"
+
+[theme.custom]
+sidebar_bg = "#11121d"
+panel_bg = "#24283b"
+active_row_bg = "#33467c"
+selection_bg = "#3d59a1"
+accent = "#7aa2f7"
+text = "#c0caf5"
 
 [terminal]
 {{ if eq .chezmoi.os "darwin" }}
@@ -45,13 +53,24 @@ description = "Search visited directories (shifted slash)"
 
 [[keys.command]]
 {{ if eq .chezmoi.os "darwin" }}
-key = "cmd+shift+b"
+key = "cmd+shift+."
 {{ else }}
-key = "ctrl+shift+b"
+key = "ctrl+shift+."
 {{ end }}
 type = "shell"
 command = '"${HERDR_BIN_PATH:-herdr}" pane send-keys "$HERDR_ACTIVE_PANE_ID" f7'
 description = "Search and checkout Git branch"
+
+# Some terminals report Shift+. as '>' instead of '.'.
+[[keys.command]]
+{{ if eq .chezmoi.os "darwin" }}
+key = "cmd+shift+>"
+{{ else }}
+key = "ctrl+shift+>"
+{{ end }}
+type = "shell"
+command = '"${HERDR_BIN_PATH:-herdr}" pane send-keys "$HERDR_ACTIVE_PANE_ID" f7'
+description = "Search and checkout Git branch (shifted period)"
 
 [[keys.command]]
 key = "alt+g"
@@ -63,6 +82,18 @@ height = "90%"
 
 [[keys.command]]
 key = "alt+y"
+type = "popup"
+command = "yazi"
+description = "Open Yazi"
+width = "90%"
+height = "90%"
+
+[[keys.command]]
+{{ if eq .chezmoi.os "darwin" }}
+key = "cmd+shift+y"
+{{ else }}
+key = "ctrl+shift+y"
+{{ end }}
 type = "popup"
 command = "yazi"
 description = "Open Yazi"
